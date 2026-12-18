@@ -273,8 +273,28 @@ select
 	current_sales,
 	rnk_months
 from month_Sales;
-
-
+-- Analyze product sales performance by displaying each order's total sales and calculating the number of orders,
+--  total quantity sold, total revenue, and average order sales for each product.
+select 
+	o.order_id,
+	order_date,
+	product_id,
+	round(sum(line_total),2) total_amount,
+    count(*) over (partition by product_id) Total_prd_order,
+    sum(sum(quantity)) over (partition by product_id) total_qty,
+    round(sum(sum(line_total)) over(
+		partition by product_id ),2) total_product_sales,
+	round(avg(round(sum(line_total),2)) 
+		over(partition by product_id
+	),2) avg_product_sales
+from sales_order o
+inner join sales_line s
+	on o.order_id = s.order_id
+group by
+	o.order_id,
+	order_date,
+	product_id
+;
 
 
 
